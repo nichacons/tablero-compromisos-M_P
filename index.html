@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Tablero de compromisos O&amp;M</title>
+<style>
+:root{--tinta:#17262b;--suave:#52656b;--linea:#d3dcde;--fondo:#eef2f2;--papel:#fff;--marca:#0d4a55;--marca2:#e2eef0;
+--rojo:#b3261e;--rojo2:#fbe6e4;--ambar:#8a5300;--ambar2:#fdeecb;--verde:#1f6b43;--verde2:#dff1e6;--gris:#52606a;--gris2:#e5eaec;--azul:#1f5688;--azul2:#e0ecf7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linea);background:var(--papel);border-radius:6px;padding:7px 12px}
+button:hover{border-color:var(--marca)}button.pri{background:var(--marca);border-color:var(--marca);color:#fff}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid #a9b8bc;border-radius:6px;background:#fff;padding:6px 8px;min-width:0}
+:focus-visible{outline:3px solid #4aa3b5;outline-offset:1px}
+h1,h2,p{margin:0}
+#puerta{max-width:400px;margin:14vh auto 0;padding:28px;background:var(--papel);border:1px solid var(--linea);border-radius:10px}
+#puerta h1{font-size:22px;margin-bottom:6px}#puerta p{color:var(--suave);margin-bottom:16px}
+#puerta label{display:block;font-weight:600;margin-bottom:4px}#puerta input{width:100%;margin-bottom:12px;padding:9px}#puerta button{width:100%;padding:10px}
+.err{color:var(--rojo);margin-top:10px;font-weight:600}
+header{background:var(--marca);color:#fff}
+.in{max-width:1380px;margin:0 auto;padding:0 20px}
+header .in{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+header h1{font-size:22px;line-height:1.2}header p{color:#cfe3e7;font-size:14px}
+.acc{display:flex;flex-wrap:wrap;gap:8px}header button{background:transparent;color:#fff;border-color:#7fa9b1}header button.pri{background:#fff;color:var(--marca);border-color:#fff;font-weight:600}
+main.in{padding-top:20px;padding-bottom:60px}
+#seg{display:grid;grid-template-columns:repeat(4,1fr) .7fr .7fr;gap:10px}
+.sg{text-align:left;padding:12px 14px;border-top:5px solid var(--c);border-radius:8px;display:flex;flex-direction:column;gap:2px;align-items:stretch}
+.sg b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.sg span{font-weight:600}.sg small{color:var(--suave);font-size:13px}
+.sg[aria-pressed=true]{outline:2px solid var(--c);background:var(--c2)}
+#alertas{margin-top:14px;background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:14px 16px}
+#alertas h2{font-size:17px;margin-bottom:8px}
+.al>div{min-width:0}.al{display:grid;grid-template-columns:1fr 1fr;gap:20px}.al h3{font-size:14px;margin:0 0 4px}.al ul{list-style:none;margin:0;padding:0}
+.al li button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--linea);border-radius:0;padding:7px 2px;background:none}
+.al li button:hover{background:var(--marca2)}.al li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al li em{font-style:normal;font-weight:600;white-space:nowrap}.vacio{color:var(--suave)}
+#filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0 10px}
+#filtros label{font-size:13px;color:var(--suave);display:flex;flex-direction:column;gap:2px}#filtros .b{flex:1 1 240px}#filtros select{max-width:210px}
+#lote{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--marca2);border:1px solid #b5d0d5;border-radius:8px;padding:8px 12px;margin-bottom:10px;position:sticky;top:0;z-index:3}
+.gr{margin-top:18px}.gr>h2{font-size:17px;display:flex;gap:10px;align-items:baseline;padding-bottom:6px}.gr>h2 small{font-weight:400;color:var(--suave);font-size:14px}
+.fila{background:var(--papel);border:1px solid var(--linea);border-left:5px solid var(--c);margin-bottom:-1px}
+.f1{display:grid;grid-template-columns:24px 44px minmax(220px,1fr) 118px 132px 270px 128px;gap:12px;align-items:center;padding:9px 12px}
+.f1 input[type=checkbox]{width:17px;height:17px}
+.ob,.det dd,.hist li{overflow-wrap:anywhere;min-width:0}
+.ob{border:0;background:none;text-align:left;padding:0;border-radius:3px}.ob:hover{text-decoration:underline}.ob small{display:block;color:var(--suave);font-size:13px}
+.id{color:var(--suave);font-variant-numeric:tabular-nums}
+.ch{display:inline-block;padding:2px 9px;border-radius:4px;font-weight:600;font-size:13px;white-space:nowrap}
+.Alta{background:var(--rojo2);color:var(--rojo)}.Media{background:var(--ambar2);color:var(--ambar)}.Baja{background:var(--verde2);color:var(--verde)}.Asignar{background:var(--gris2);color:var(--gris)}
+.di{font-size:14px;font-variant-numeric:tabular-nums}
+.pl{display:grid;grid-template-columns:1fr 100px;gap:6px}.pl label{font-size:12px;color:var(--suave);display:flex;flex-direction:column}
+.det{border-top:1px solid var(--linea);background:#f8fafa;padding:14px 16px 16px 48px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.det dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:6px 12px}.det dt{color:var(--suave)}.det dd{margin:0}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}.fm label{font-size:13px;color:var(--suave);display:flex;flex-direction:column;gap:2px}.fm .w{grid-column:1/-1}
+.hist{margin:0;padding-left:18px;color:var(--suave);font-size:14px}
+.nota{color:var(--suave);font-size:14px;margin-top:22px;max-width:85ch}
+dialog{border:1px solid var(--linea);border-radius:10px;padding:22px;width:min(520px,94vw);color:var(--tinta)}dialog::backdrop{background:#0b2329aa}
+dialog h2{font-size:19px;margin-bottom:8px}dialog label{display:block;margin:12px 0 0;font-weight:600}dialog input{width:100%}dialog p,dialog li{color:var(--suave);font-size:14px}dialog ol{padding-left:20px}
+dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}dialog .g{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#aviso{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw}
+@media(max-width:1080px){.f1{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:8px 10px}.f1>.di{grid-column:3}.f1>.cr{grid-column:4;grid-row:1}.f1>.pl{grid-column:3/-1}.f1>.ac{grid-column:3/-1}#seg{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.in{padding:0 14px}#seg{grid-template-columns:1fr 1fr}.al,.det{grid-template-columns:1fr}.det{padding:14px}.al{gap:14px}.det dl{grid-template-columns:1fr;gap:0}.det dd{margin-bottom:8px}#filtros label{flex:1 1 45%}#filtros select{max-width:none;width:100%}#lote{position:static}.f1{grid-template-columns:22px 34px minmax(0,1fr) auto}}
+@media print{header .acc,#filtros,#lote,.ac,.f1 input[type=checkbox]{display:none}}
+</style></head><body>
+<form id="puerta"><h1>Tablero de compromisos</h1><p>El contenido está cifrado. Escriba la clave que le compartieron para abrirlo.</p>
+<label for="clave">Clave de acceso</label><input id="clave" type="password" autocomplete="off" required><button class="pri" id="abrir">Abrir tablero</button><div class="err" id="perr" role="alert"></div></form>
+<div id="app" hidden>
+<header><div class="in"><div><h1>Tablero de compromisos O&amp;M</h1><p id="sub"></p></div>
+<div class="acc"><button id="bCfg">Umbrales</button><button id="bIcs">Alertas al calendario</button><button id="bCsv">Descargar CSV</button><button id="bSave" class="pri">Guardar</button></div></div></header>
+<main class="in">
+<div id="seg" role="group" aria-label="Segmentos"></div>
+<section id="alertas" aria-live="polite"></section>
+<div id="filtros"><label class="b">Buscar<input id="q" type="search" placeholder="Obligación, numeral o persona"></label>
+<label>Criticidad<select id="fC"><option value="">Todas<option>Alta<option>Media<option>Baja</select></label>
+<label>Responsable<select id="fR"></select></label><label>Capítulo<select id="fK"></select></label><button id="limpiar">Quitar filtros</button></div>
+<div id="lote" hidden><b id="ln"></b><label>Vence el <input type="date" id="lf"></label><button id="lA">Asignar fecha</button><button id="lC">Registrar cumplimiento</button><button id="lX">Quitar selección</button></div>
+<div id="lista"></div>
+<p class="nota" id="pie"></p>
+</main></div>
+<dialog id="dSave"><form method="dialog"><h2>Guardar para todos</h2><p>Sus cambios ya están en este navegador. Para que los vean los demás, se guardan cifrados en GitHub con un token de edición.</p>
+<ol><li>En GitHub: Settings, Developer settings, Fine-grained tokens.</li><li>Elija solo el repositorio de este tablero.</li><li>Dé el permiso Contents: Read and write.</li></ol>
+<label>Su nombre<input id="autor" autocomplete="name"></label><label>Token de GitHub<input id="tok" type="password" autocomplete="off"></label>
+<p>El token se queda en esta pestaña hasta que la cierre y solo se envía a GitHub.</p><div class="err" id="serr" role="alert"></div>
+<div class="r"><button value="x">Cancelar</button><button type="button" class="pri" id="sOk">Guardar en GitHub</button></div></form></dialog>
+<dialog id="dCfg"><form method="dialog"><h2>Umbrales en días</h2><div class="g">
+<label>Vencido: Media desde<input type="number" min="1" id="u_vm"></label><label>Vencido: Alta desde<input type="number" min="2" id="u_va"></label>
+<label>Próximo: Alta hasta<input type="number" min="0" id="u_pa"></label><label>Próximo: Media hasta<input type="number" min="1" id="u_pm"></label>
+<label>Próximo a vencer hasta<input type="number" min="2" id="u_p"></label><span></span>
+<label>No vencido: Alta hasta<input type="number" min="3" id="u_na"></label><label>No vencido: Media hasta<input type="number" min="4" id="u_nm"></label></div>
+<div class="err" id="uerr" role="alert"></div><div class="r"><button value="x">Cancelar</button><button type="button" class="pri" id="uOk">Aplicar</button></div></form></dialog>
+<div id="aviso" role="status" hidden></div>
+<script>
+'use strict';
+const DUENO='nichacons',REPO='tablero-compromisos-om',RAMA='main',ARCH='datos.json';
+const API=`https://api.github.com/repos/${DUENO}/${REPO}/contents/${ARCH}`,BORR='tablero-om-borrador';
+const $=i=>document.getElementById(i),DIA=864e5;
+const SEG={vencido:['Vencido','--rojo'],proximo:['Próximo a vencer','--ambar'],novencido:['No vencido','--verde'],sinfecha:['Sin fecha asignada','--azul'],cumplido:['Cumplido','--gris'],noaplica:['No aplica','--gris']};
+const FREQ={'':'No se repite',diaria:'Diaria',semanal:'Semanal',quincenal:'Quincenal',mensual:'Mensual',trimestral:'Trimestral',cuatrimestral:'Cada 4 meses',semestral:'Semestral',anual:'Anual'};
+const U0={vm:31,va:91,pa:7,pm:15,p:30,na:60,nm:180};
+let E=null,K=null,SAL=null,base='',filtro='',abiertos=new Set(),sel=new Set(),sucio=false;
+/* utilidades */
+const el=(t,a={},...h)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='on')for(const n in v)e.addEventListener(n,v[n]);else if(k==='txt')e.textContent=v;else if(k==='val')e.value=v;else if(k==='sty')e.style.cssText=v;else e.setAttribute(k,v===true?'':v)}e.append(...h.filter(x=>x!=null));return e};
+const lee=(k,s=localStorage)=>{try{return s.getItem(k)}catch(e){return null}},pon=(k,v,s=localStorage)=>{try{v==null?s.removeItem(k):s.setItem(k,v)}catch(e){}};
+const hoy=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const num=f=>{const[a,m,d]=f.split('-').map(Number);return Date.UTC(a,m-1,d)/DIA},iso=n=>new Date(n*DIA).toISOString().slice(0,10);
+const dias=f=>num(f)-num(hoy());
+const fmt=f=>f?new Date(num(f)*DIA).toLocaleDateString('es-CO',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}):'';
+const valida=f=>/^20\d\d-\d\d-\d\d$/.test(f);
+const pl=(n,a)=>`${n} ${a}${n===1?'':'s'}`;
+let tA;const aviso=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tA);tA=setTimeout(()=>$('aviso').hidden=true,4500)};
+/* cifrado */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},un=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const derivar=async(c,sal,it)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:sal,iterations:it},await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const cifrar=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(JSON.stringify(o)));return JSON.stringify({v:1,sal:SAL.sal,it:SAL.it,iv:b64(iv),ct:b64(new Uint8Array(ct))})};
+const abrir=async t=>{const s=JSON.parse(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(s.iv)},K,un(s.ct))))};
+/* reglas */
+const paso=(f,q)=>{const n=num(f),d={diaria:1,semanal:7,quincenal:14}[q];if(d)return iso(n+d);const m={mensual:1,trimestral:3,cuatrimestral:4,semestral:6,anual:12}[q];let[a,b,c]=f.split('-').map(Number);const fin=c===new Date(Date.UTC(a,b,0)).getUTCDate(),u=new Date(Date.UTC(a,b+m,0)).getUTCDate();return iso(Date.UTC(a,b-1+m,fin?u:Math.min(c,u))/DIA)};
+function clas(i){const u=E.u;if(i.estado==='noaplica')return['noaplica',''];if(i.estado==='cumplido')return['cumplido',''];if(!i.fecha)return['sinfecha',''];
+ const d=dias(i.fecha);if(d<0)return['vencido',-d>=u.va?'Alta':-d>=u.vm?'Media':'Baja',d];if(d<=u.p)return['proximo',d<=u.pa?'Alta':d<=u.pm?'Media':'Baja',d];return['novencido',d<=u.na?'Alta':d<=u.nm?'Media':'Baja',d]}
+const tiempo=d=>d<0?`Venció hace ${pl(-d,'día')}`:d===0?'Vence hoy':d===1?'Vence mañana':`Faltan ${d} días`;
+function cambia(i,o,txt){Object.assign(i,o);i.mod=Date.now();i.log=[{f:hoy(),q:lee('tablero-om-autor')||'',t:txt},...i.log].slice(0,40);guardaLocal()}
+function ponFecha(i,f){if(f&&!valida(f))return;if(f===i.fecha)return;const o={fecha:f};if(f&&i.estado!=='pendiente'){o.estado='pendiente';o.cumplido=''}cambia(i,o,f?`Vencimiento asignado: ${fmt(f)}`:'Se quitó la fecha de vencimiento')}
+function cumple(i){const h=hoy(),tarde=i.fecha&&i.fecha<h?` (${pl(-dias(i.fecha),'día')} tarde)`:'';
+ if(i.freq&&i.fecha){let f=i.fecha;do f=paso(f,i.freq);while(f<=h);cambia(i,{fecha:f,cumplido:h,estado:'pendiente'},`Cumplido el periodo${tarde}. Próximo vencimiento: ${fmt(f)}`)}
+ else cambia(i,{estado:'cumplido',cumplido:h},`Compromiso cumplido${tarde}`)}
+let cola=Promise.resolve();
+function guardaLocal(){sucio=true;$('bSave').textContent='Guardar cambios';cola=cola.then(async()=>pon(BORR,await cifrar(E)))}
+/* union por fecha de modificación */
+function une(r,l){const m=new Map(l.items.map(i=>[i.id,i]));return{...r,u:{...U0,...((l.umod||0)>(r.umod||0)?l.u:r.u)},umod:Math.max(l.umod||0,r.umod||0),items:r.items.map(i=>{const o=m.get(i.id);return o&&(o.mod||0)>(i.mod||0)?o:i})}}
+const igual=(a,b)=>(a.umod||0)===(b.umod||0)&&a.items.every((x,k)=>(x.mod||0)===(b.items[k].mod||0));
+/* vistas */
+const pasa=i=>{const[s,c]=clas(i),q=$('q').value.trim().toLowerCase();return(!filtro||s===filtro)&&(!$('fC').value||c===$('fC').value)&&(!$('fR').value||i.resp===$('fR').value)&&(!$('fK').value||i.cap===$('fK').value)&&(!q||[i.id,i.ob,i.sec,i.persona,i.resp,i.plazo,i.nota].join(' ').toLowerCase().includes(q))};
+const orden=i=>{const[s,,d]=clas(i);return[Object.keys(SEG).indexOf(s),d??0]};
+function pinta(){
+ const cs=E.items.map(i=>[i,...clas(i)]);const n=(s,c)=>cs.filter(x=>x[1]===s&&(!c||x[2]===c)).length;
+ $('sub').textContent=`${E.items.length} obligaciones. Hoy es ${new Date(num(hoy())*DIA).toLocaleDateString('es-CO',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`;
+ $('seg').replaceChildren(...Object.entries(SEG).map(([k,[t,c]])=>el('button',{class:'sg','aria-pressed':String(filtro===k),sty:`--c:var(${c});--c2:var(${c}2)`,on:{click(){filtro=filtro===k?'':k;pinta()}}},el('span',{txt:t}),el('b',{txt:n(k)}),['vencido','proximo','novencido'].includes(k)?el('small',{txt:`Alta ${n(k,'Alta')}, media ${n(k,'Media')}, baja ${n(k,'Baja')}`}):el('small',{txt:k==='sinfecha'?'Asigne un plazo':k==='cumplido'?'Cerrados':'Fuera del conteo'}))));
+ const ord=(a,b)=>a[3]-b[3],ve=cs.filter(x=>x[1]==='vencido').sort(ord),pr=cs.filter(x=>x[1]==='proximo'&&x[2]==='Alta').sort(ord);
+ const li=x=>el('li',{},el('button',{title:x[0].ob,on:{click(){ira(x[0])}}},el('span',{class:'id',txt:x[0].id}),el('span',{txt:x[0].ob}),el('em',{txt:tiempo(x[3])})));
+ const bl=(t,a,v,s,c)=>el('div',{},el('h3',{txt:t}),a.length?el('ul',{},...a.slice(0,5).map(li)):el('p',{class:'vacio',txt:v}),a.length>5?el('button',{sty:'margin-top:8px',txt:`Ver los ${a.length}`,on:{click(){limpia();filtro=s;$('fC').value=c;pinta();$('filtros').scrollIntoView()}}}):null);
+ $('alertas').replaceChildren(el('h2',{txt:'Alertas'}),el('div',{class:'al'},bl(`En incumplimiento: ${ve.length}`,ve,'No hay compromisos vencidos.','vencido',''),bl(`Vencen en ${E.u.pa} días o menos: ${pr.length}`,pr,'Nada vence en estos días.','proximo','Alta')));
+ document.title=(ve.length?`(${ve.length}) `:'')+'Tablero de compromisos O&M';
+ const vis=E.items.filter(pasa).sort((a,b)=>{const x=orden(a),y=orden(b);return x[0]-y[0]||x[1]-y[1]});
+ const g=[];for(const k in SEG){const a=vis.filter(i=>clas(i)[0]===k);if(!a.length)continue;const cab=el('input',{type:'checkbox','aria-label':`Seleccionar todo en ${SEG[k][0]}`,on:{change(e){a.forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));pinta()}}});cab.checked=a.every(i=>sel.has(i.id));g.push(el('section',{class:'gr',sty:`--c:var(${SEG[k][1]})`},el('h2',{},cab,el('span',{txt:SEG[k][0]}),el('small',{txt:pl(a.length,'compromiso')})),...a.map(fila)))}
+ $('lista').replaceChildren(...(g.length?g:[el('p',{class:'vacio',txt:'Ningún compromiso cumple esos filtros. Quite alguno para ver más.'})]));
+ $('lote').hidden=!sel.size;$('ln').textContent=pl(sel.size,'seleccionado');
+ const u=E.u;$('pie').textContent=`Criticidad de lo vencido: baja hasta ${u.vm-1} días, media desde ${u.vm}, alta desde ${u.va}. De lo próximo a vencer: alta hasta ${u.pa} días, media hasta ${u.pm}, baja hasta ${u.p}. De lo no vencido: alta hasta ${u.na} días, media hasta ${u.nm}, baja después. Las fechas iniciales salen del semáforo del cuadro unificado, con inicio de contrato el 1 de septiembre de 2026.`;
+}
+function fila(i){const[s,c,d]=clas(i),ab=abiertos.has(i.id);
+ const ck=el('input',{type:'checkbox','aria-label':`Seleccionar ${i.id}`,on:{change(e){e.target.checked?sel.add(i.id):sel.delete(i.id);$('lote').hidden=!sel.size;$('ln').textContent=pl(sel.size,'seleccionado')}}});ck.checked=sel.has(i.id);
+ const fe=el('input',{type:'date',val:i.fecha,min:'2024-01-01',max:'2035-12-31',on:{change(e){const v=e.target.value;if(v&&!valida(v))return;ponFecha(i,v);pinta()}}});
+ const pz=el('input',{type:'number',min:0,max:3650,placeholder:'días',on:{change(e){const v=parseInt(e.target.value,10);if(v>=0&&v<=3650){ponFecha(i,iso(num(hoy())+v));pinta()}}}});
+ const act=s==='cumplido'||s==='noaplica'?el('button',{txt:'Reactivar',on:{click(){cambia(i,{estado:'pendiente',cumplido:''},'Reactivado');pinta()}}}):el('button',{txt:i.freq&&i.fecha?'Registrar':'Cumplido',title:i.freq&&i.fecha?'Registra este periodo y pasa al siguiente vencimiento':'Cierra el compromiso',on:{click(){cumple(i);pinta();aviso(i.log[0].t)}}});
+ return el('article',{class:'fila',id:'c'+i.id,sty:`--c:var(${SEG[s][1]})`},el('div',{class:'f1'},ck,el('span',{class:'id',txt:i.id}),
+  el('button',{class:'ob','aria-expanded':String(ab),on:{click(){ab?abiertos.delete(i.id):abiertos.add(i.id);pinta()}}},i.ob,el('small',{txt:[i.resp,i.persona,`Plazo: ${i.plazo}`].filter(Boolean).join('. ')})),
+  el('span',{class:'cr'},el('span',{class:'ch '+(c||'Asignar'),txt:c?c:s==='sinfecha'?'Por asignar':SEG[s][0]})),
+  el('span',{class:'di',txt:d!=null?tiempo(d):s==='cumplido'?fmt(i.cumplido):s==='noaplica'?'':i.motivo||'Sin fecha'}),
+  el('span',{class:'pl'},el('label',{},'Vence el',fe),el('label',{},'O en días',pz)),el('span',{class:'ac'},act)),ab?detalle(i,s):null)}
+function detalle(i,s){const dd=(t,v)=>v?[el('dt',{txt:t}),el('dd',{txt:v})]:[];
+ const op=(o,v)=>{const x=el('select',{},...Object.entries(o).map(([k,t])=>el('option',{value:k,txt:t})));x.value=v;return x};
+ const fq=op(FREQ,i.freq),es=op({pendiente:'Pendiente',cumplido:'Cumplido',noaplica:'No aplica'},i.estado),pe=el('input',{val:i.persona,maxlength:80}),no=el('textarea',{rows:3,maxlength:1500,val:i.nota});
+ fq.onchange=()=>{cambia(i,{freq:fq.value},`Frecuencia: ${FREQ[fq.value]}`);pinta()};es.onchange=()=>{cambia(i,{estado:es.value,cumplido:es.value==='cumplido'?hoy():''},`Estado: ${es.selectedOptions[0].text}`);pinta()};
+ pe.onchange=()=>{cambia(i,{persona:pe.value.trim()},`Encargado: ${pe.value.trim()||'sin asignar'}`);pinta()};no.onchange=()=>{cambia(i,{nota:no.value},'Nota actualizada')};
+ return el('div',{class:'det'},el('div',{},el('dl',{},...dd('Numeral',`${i.sec} (${i.cap})`),...dd('Página del Anexo',i.pag),...dd('Reparto',i.rep),...dd('Observación',i.obs),...dd('Fecha inicial',fmt(i.fecha0)),...dd('Último cumplimiento',fmt(i.cumplido)),...(i.prop&&s==='noaplica'?dd('Por qué no aplica','El cuadro lo excluye por una propuesta que aún no está firmada. Sigue en el Anexo.'):[]))),
+  el('div',{},el('div',{class:'fm'},el('label',{},'Estado',es),el('label',{},'Se repite',fq),el('label',{class:'w'},'Encargado',pe),el('label',{class:'w'},'Nota de seguimiento',no)),i.log.length?el('ul',{class:'hist',sty:'margin-top:12px'},...i.log.slice(0,8).map(l=>el('li',{txt:`${fmt(l.f)}${l.q?', '+l.q:''}: ${l.t}`}))):null))}
+function limpia(){filtro='';for(const k of['q','fC','fR','fK'])$(k).value=''}
+function ira(i){limpia();abiertos.add(i.id);pinta();$('c'+i.id).scrollIntoView({block:'center'})}
+/* GitHub */
+const cab=t=>({Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})});
+async function remoto(t){const r=await fetch(`${API}?ref=${RAMA}&t=${Date.now()}`,{headers:cab(t),cache:'no-store'});if(!r.ok)throw Object.assign(new Error('gh'),{s:r.status});const j=await r.json();return{sha:j.sha,txt:new TextDecoder().decode(un(j.content))}}
+async function leer(){try{return(await remoto()).txt}catch(e){const r=await fetch(ARCH+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('datos');return r.text()}}
+async function publicar(){const t=$('tok').value.trim(),a=$('autor').value.trim();$('serr').textContent='';if(!t||!a){$('serr').textContent='Escriba su nombre y el token.';return}
+ pon('tablero-om-autor',a);pon('tablero-om-tok',t,sessionStorage);$('sOk').disabled=true;$('sOk').textContent='Guardando';
+ try{for(let k=0;;k++){const r=await remoto(t),m=une(await abrir(r.txt),E);
+   const p=await fetch(API,{method:'PUT',headers:cab(t),body:JSON.stringify({message:'Actualiza el seguimiento',branch:RAMA,sha:r.sha,content:b64(new TextEncoder().encode(await cifrar(m)))})});
+   if((p.status===409||p.status===422)&&k<2)continue;if(!p.ok)throw Object.assign(new Error('gh'),{s:p.status});
+   E=une(m,E);if(igual(E,m)){sucio=false;await cola;pon(BORR,null);$('bSave').textContent='Guardar'}break}
+  $('dSave').close();pinta();aviso('Guardado. Los demás lo ven al recargar.')}
+ catch(e){$('serr').textContent=e.s===401?'GitHub no aceptó el token. Revise que esté completo y vigente.':e.s===403||e.s===404?'El token no tiene permiso de escritura en este repositorio. Revise Contents: Read and write.':'No se pudo guardar en GitHub. Sus cambios siguen en este navegador; intente de nuevo.'}
+ finally{$('sOk').disabled=false;$('sOk').textContent='Guardar en GitHub'}}
+/* salidas */
+function baja(n,t,m){const a=el('a',{href:URL.createObjectURL(new Blob([t],{type:m})),download:n});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3)}
+function csv(){const c=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};const H=['Ítem','Numeral','Obligación','Responsable','Encargado','Plazo','Vence','Días','Segmento','Criticidad','Se repite','Último cumplimiento','Nota'];
+ baja('compromisos.csv','\ufeff'+[H,...E.items.filter(pasa).map(i=>{const[s,k,d]=clas(i);return[i.id,i.sec,i.ob,i.resp,i.persona,i.plazo,i.fecha,d??'',SEG[s][0],k,FREQ[i.freq],i.cumplido,i.nota]})].map(r=>r.map(c).join(';')).join('\r\n'),'text/csv')}
+function ics(){const x=E.items.filter(i=>pasa(i)&&['proximo','novencido'].includes(clas(i)[0]));if(!x.length){aviso('No hay compromisos con fecha futura en la vista actual.');return}
+ const e=s=>s.replace(/\\/g,'\\\\').replace(/([;,])/g,'\\$1').replace(/\n/g,'\\n'),dob=s=>{const a=[];let l='',n=0;for(const ch of s){const b=new TextEncoder().encode(ch).length;if(n+b>73){a.push(l);l=' ';n=1}l+=ch;n+=b}a.push(l);return a.join('\r\n')},R={diaria:'DAILY',semanal:'WEEKLY',quincenal:'WEEKLY;INTERVAL=2',mensual:'MONTHLY',trimestral:'MONTHLY;INTERVAL=3',cuatrimestral:'MONTHLY;INTERVAL=4',semestral:'MONTHLY;INTERVAL=6',anual:'YEARLY'};
+ const st=new Date().toISOString().replace(/[-:]|\.\d+/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tablero OM//ES'];
+ for(const i of x){const d=i.fecha.replace(/-/g,'');let r=R[i.freq];if(r&&/MONTHLY/.test(r)&&+i.fecha.slice(8)>28)r+=';BYMONTHDAY=-1';L.push('BEGIN:VEVENT',`UID:om-${i.id}@tablero`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${d}`,`SUMMARY:${e('Vence '+i.id+': '+i.ob.slice(0,90))}`,`DESCRIPTION:${e(i.resp+'. Plazo: '+i.plazo)}`);if(r)L.push('RRULE:FREQ='+r);for(const t of i.freq==='diaria'?['PT8H']:['-P7D','-P1D'])L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Compromiso por vencer',`TRIGGER:${t}`,'END:VALARM');L.push('END:VEVENT')}
+ L.push('END:VCALENDAR');baja('compromisos.ics',L.map(dob).join('\r\n')+'\r\n','text/calendar');aviso(`${pl(x.length,'compromiso')} en el archivo. Ábralo con su calendario.`)}
+/* inicio */
+async function inicia(){const t=await leer();const s=JSON.parse(t);SAL={sal:s.sal,it:s.it};K=await derivar($('clave').value.trim(),un(s.sal),s.it);E=await abrir(t);E.u={...U0,...E.u};
+ const b=lee(BORR);if(b)try{const l=await abrir(b),m=une(E,l);if(igual(m,E))pon(BORR,null);else{E=m;sucio=true;$('bSave').textContent='Guardar cambios'}}catch(e){}
+ const op=(id,t,a)=>$(id).replaceChildren(el('option',{value:'',txt:t}),...a.map(x=>el('option',{value:x,txt:x})));
+ op('fR','Todos',[...new Set(E.items.map(i=>i.resp))].sort());op('fK','Todos',[...new Set(E.items.map(i=>i.cap))].sort((a,b)=>a.slice(5)-b.slice(5)));
+ $('clave').value='';$('puerta').hidden=true;$('app').hidden=false;pinta()}
+$('puerta').onsubmit=async e=>{e.preventDefault();$('perr').textContent='';$('abrir').disabled=true;$('abrir').textContent='Abriendo';try{await inicia()}catch(x){$('perr').textContent=x.name==='OperationError'?'La clave no es correcta.':'No se pudieron cargar los datos. Recargue la página.'}finally{$('abrir').disabled=false;$('abrir').textContent='Abrir tablero'}};
+for(const k of['q','fC','fR','fK'])$(k).addEventListener('input',()=>pinta());
+$('limpiar').onclick=()=>{limpia();pinta()};$('bCsv').onclick=csv;$('bIcs').onclick=ics;
+$('bSave').onclick=()=>{$('autor').value=lee('tablero-om-autor')||'';$('tok').value=lee('tablero-om-tok',sessionStorage)||'';$('serr').textContent='';$('dSave').showModal()};$('sOk').onclick=publicar;
+$('bCfg').onclick=()=>{for(const k in U0)$('u_'+k).value=E.u[k];$('uerr').textContent='';$('dCfg').showModal()};
+$('uOk').onclick=()=>{const u={};for(const k in U0)u[k]=parseInt($('u_'+k).value,10);if(!(u.vm>=1&&u.va>u.vm&&u.pa>=0&&u.pm>u.pa&&u.p>u.pm&&u.na>u.p&&u.nm>u.na)){$('uerr').textContent='Cada límite debe ser mayor que el anterior de su grupo, y los de No vencido mayores que los de Próximo.';return}E.u=u;E.umod=Date.now();guardaLocal();$('dCfg').close();pinta()};
+const elegidos=()=>E.items.filter(i=>sel.has(i.id));
+$('lA').onclick=()=>{const f=$('lf').value;if(!valida(f)){aviso('Elija una fecha.');return}const a=elegidos();a.forEach(i=>ponFecha(i,f));sel.clear();pinta();aviso(`Fecha asignada a ${pl(a.length,'compromiso')}.`)};
+$('lC').onclick=()=>{const a=elegidos().filter(i=>i.estado==='pendiente');a.forEach(cumple);sel.clear();pinta();aviso(`Cumplimiento registrado en ${pl(a.length,'compromiso')}.`)};$('lX').onclick=()=>{sel.clear();pinta()};
+addEventListener('beforeunload',e=>{if(sucio)e.preventDefault()});
+let dv=hoy();setInterval(()=>{if(E&&hoy()!==dv&&!document.activeElement.matches('input,textarea,select')){dv=hoy();pinta()}},6e4);
+</script></body></html>
